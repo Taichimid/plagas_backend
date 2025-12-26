@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Resultado del cálculo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        .contenedor { max-width: 700px; margin: 0 auto; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background-color: #f0f0f0; }
+        .detalle { margin-top: 15px; }
+        a { text-decoration: none; color: #0066cc; }
+        .bloque-fechas { margin-top: 25px; padding: 15px; border: 1px solid #ccc; }
+        label { display: block; margin-top: 8px; }
+        input[type="date"], select { width: 100%; padding: 6px; margin-top: 4px; }
+        button { margin-top: 15px; padding: 8px 12px; }
+        .resumen { margin-top: 15px; padding: 10px; border: 1px dashed #999; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <h1>Resultado del cálculo</h1>
+
+    <p><strong>Dirección consultada:</strong> {{ via }} {{ numero }}, {{ municipio }} ({{ provincia }})</p>
+    <p><strong>Cliente:</strong> {{ nombre }} | {{ telefono }} | {{ email }}</p>
+    <p><strong>Tipo de cliente:</strong>
+        {% if tipo_cliente == "vivienda" %}
+            Vivienda unifamiliar
+        {% elif tipo_cliente == "comunidad" %}
+            Comunidad de propietarios
+        {% else %}
+            Hotel / Camping / Resort
+        {% endif %}
+    </p>
+
+    <div class="detalle">
+        <p><strong>Superficie de parcela (SIMULADA):</strong> {{ superficie_parcela }} m²</p>
+        <p><strong>Superficie construida (SIMULADA):</strong> {{ superficie_construida }} m²</p>
+        <p><strong>Superficie estimada a tratar:</strong> {{ m2_jardin }} m²</p>
+    </div>
+
+    <h2>Opciones de tratamiento</h2>
+    <table>
+        <tr>
+            <th>Modalidad</th>
+            <th>Precio estimado (€)</th>
+            <th>Tarifa aplicada</th>
+        </tr>
+        {% for oferta in ofertas %}
+        <tr>
+            <td>{{ oferta.nombre }}</td>
+            <td>{{ oferta.precio }}</td>
+            <td>{{ oferta.precio_m2 }} €/m² (mínimo {{ oferta.minimo }} €)</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="bloque-fechas">
+        <h2>Planificación de tratamientos</h2>
+        <p>Elige la opción que prefieras y propone las fechas de los tres tratamientos.</p>
+
+        <label for="opcion_elegida">Opción elegida</label>
+        <select id="opcion_elegida">
+            {% for oferta in ofertas %}
+            <option value="{{ oferta.nombre }}">{{ oferta.nombre }} - {{ oferta.precio }} €</option>
+            {% endfor %}
+        </select>
+
+        <label for="fecha1">Fecha 1.er tratamiento</label>
+        <input type="date" id="fecha1">
+
+        <label for="fecha2">Fecha 2.º tratamiento (propuesta, modificable)</label>
+        <input type="date" id="fecha2">
+
+        <label for="fecha3">Fecha 3.er tratamiento (propuesta, modificable)</label>
+        <input type="date" id="fecha3">
+
+        <button type="button" onclick="mostrarResumen()">Confirmar propuesta</button>
+
+        <div id="resumen" class="resumen" style="display:none;"></div>
+    </div>
+
+    <p class="detalle">
+        Nota: Los datos de superficie están SIMULADOS para esta demo. La versión final consultará el Catastro en tiempo real.
+    </p>
+
+    <p><a href="/">← Volver al formulario</a></p>
+</div>
+
+<script>
+function sumarDias(fechaStr, dias) {
+    if (!fechaStr) return "";
+    const f = new Date(fechaStr);
+    f.setDate(f.getDate() + dias);
+    const año = f.getFullYear();
+    const mes = String(f.getMonth() + 1).padStart(2, "0");
+    const dia = String(f.getDate()).padStart(2, "0");
+    return año + "-" + mes + "-" + dia;
+}
+
+function mostrarResumen() {
+    const opcion = document.getElementById("opcion_elegida").value;
+    const f1 = document.getElementById("fecha1").value;
+    const f2Input = document.getElementById("fecha2");
+    const f3Input = document.getElementById("fecha3");
+
+    if (f1) {
+        if (!f2Input.value) {
+            f2Input.value = sumarDias(f1, 15);
+        }
+        if (!f3Input.value) {
+            f3Input.value = sumarDias(f1, 30);
+        }
+    }
+
+    const f2 = f2Input.value;
+    const f3 = f3Input.value;
+
+    let texto = "<strong>Opción elegida:</strong> " + opcion + "<br>";
+    texto += "<strong>1.er tratamiento:</strong> " + (f1 || "no indicado") + "<br>";
+    texto += "<strong>2.º tratamiento:</strong> " + (f2 || "no indicado") + "<br>";
+    texto += "<strong>3.er tratamiento:</strong> " + (f3 || "no indicado");
+
+    const div = document.getElementById("resumen");
+    div.innerHTML = texto;
+    div.style.display = "block";
+}
+</script>
+
+</body>
+</html>

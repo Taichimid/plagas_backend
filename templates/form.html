@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Simulador Cazadores de Mosquitos</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        .contenedor { max-width: 600px; margin: 0 auto; }
+        label { display: block; margin-top: 10px; }
+        input, select { width: 100%; padding: 6px; margin-top: 4px; }
+        button { margin-top: 20px; padding: 10px 15px; }
+        .error { color: red; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <h1>Simulador de presupuesto</h1>
+    <p>Introduce la dirección, tus datos y el tipo de cliente para estimar la superficie a tratar y las opciones de servicio.</p>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/calcular" method="post">
+        <label for="provincia">Provincia</label>
+        <input type="text" id="provincia" name="provincia" required>
+
+        <label for="municipio">Municipio</label>
+        <input type="text" id="municipio" name="municipio" required>
+
+        <label for="via">Vía (calle, avenida, etc.)</label>
+        <input type="text" id="via" name="via" required>
+
+        <label for="numero">Número</label>
+        <input type="text" id="numero" name="numero" required>
+
+        <label for="tipo_cliente">Tipo de cliente</label>
+        <select id="tipo_cliente" name="tipo_cliente">
+            <option value="vivienda">Vivienda unifamiliar</option>
+            <option value="comunidad">Comunidad de propietarios</option>
+            <option value="hotel">Hotel / Camping / Resort</option>
+        </select>
+
+        <label for="nombre">Nombre y apellidos</label>
+        <input type="text" id="nombre" name="nombre" required>
+
+        <label for="telefono">Teléfono</label>
+        <input type="text" id="telefono" name="telefono" required>
+
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" name="email" required>
+
+        <button type="submit">Calcular presupuesto</button>
+    </form>
+</div>
+</body>
+</html>
